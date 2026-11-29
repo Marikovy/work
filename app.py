@@ -94,10 +94,12 @@ with st.sidebar:
             st.session_state.scores[i] = int(selected)
 
     st.markdown("---")
+
     if st.button("Сбросить всё", use_container_width=True):
         for i in range(1, 20):
             st.session_state.scores[i] = None
-            st.session_state[f"select_{i}"] = "Не решено"
+            if f"select_{i}" in st.session_state:
+                del st.session_state[f"select_{i}"]
         st.rerun()
 
 st.markdown(
