@@ -112,17 +112,27 @@ st.markdown(
 
 total_max = sum(max(TASKS_CONFIG[i]) for i in range(1, 20))
 total_primary = 0
-green_count = 0
+correct_count = 0
+partial_count = 0
+incorrect_count = 0
+unanswered_count = 0
 
 col1, col2 = st.columns(2)
 
 for i in range(1, 20):
     score = st.session_state.scores[i]
     max_p = max(TASKS_CONFIG[i])
-    if score is not None:
+
+    if score is None:
+        unanswered_count += 1
+    elif score == 0:
+        incorrect_count += 1
+    elif score == max_p:
+        correct_count += 1
         total_primary += score
-        if score == max_p:
-            green_count += 1
+    else:
+        partial_count += 1
+        total_primary += score
 
 bounded_primary = min(total_primary, 32)
 test_score = SCALE_2026.get(bounded_primary, 0)
@@ -155,28 +165,36 @@ with chart_col1:
     fig, ax = plt.subplots(figsize=(4, 4))
     fig.patch.set_facecolor("#f7f5fb")
 
-    other_count = 19 - green_count
+    data = [correct_count, partial_count, incorrect_count, unanswered_count]
+    colors = ['#2e7d32', '#f57c00', '#d93025', '#e0e0e0']
 
-    if green_count == 0:
-        ax.pie([1], colors=['#e0e0e0'], startangle=90, wedgeprops=dict(width=0.35, edgecolor='#f7f5fb'))
-    else:
-        data = [green_count, other_count]
-        colors = ['#2e7d32', '#e0e0e0']
-        ax.pie(data, colors=colors, startangle=90, wedgeprops=dict(width=0.35, edgecolor='#f7f5fb'))
+    filtered_data = []
+    filtered_colors = []
+    for d, c in zip(data, colors):
+        if d > 0:
+            filtered_data.append(d)
+            filtered_colors.append(c)
 
-    ax.text(0, 0, f"{green_count} из 19\nверно", ha='center', va='center', fontsize=16, fontweight='bold',
+    ax.pie(filtered_data, colors=filtered_colors, startangle=90, wedgeprops=dict(width=0.35, edgecolor='#f7f5fb'))
+    ax.text(0, 0, f"{correct_count} из 19\nверно", ha='center', va='center', fontsize=16, fontweight='bold',
             color='#352b48')
     ax.set_aspect('equal')
     st.pyplot(fig)
 
 with chart_col2:
     st.markdown(f"""
-    <div style="margin-top: 60px;">
-        <div style="color: #2e7d32; font-size: 20px; margin-bottom: 15px;">
-            <span style="font-size: 24px;">●</span> Верно: {green_count}
+    <div style="margin-top: 30px;">
+        <div style="color: #2e7d32; font-size: 18px; margin-bottom: 12px;">
+            <span style="font-size: 22px;">●</span> Верно: {correct_count}
         </div>
-        <div style="color: #b0b0b0; font-size: 20px;">
-            <span style="font-size: 24px;">●</span> Пропущено / Ошибки: {other_count}
+        <div style="color: #f57c00; font-size: 18px; margin-bottom: 12px;">
+            <span style="font-size: 22px;">●</span> Частично верно: {partial_count}
+        </div>
+        <div style="color: #d93025; font-size: 18px; margin-bottom: 12px;">
+            <span style="font-size: 22px;">●</span> Неверно: {incorrect_count}
+        </div>
+        <div style="color: #8b8898; font-size: 18px;">
+            <span style="font-size: 22px;">●</span> Не решено: {unanswered_count}
         </div>
     </div>
     """, unsafe_allow_html=True)
