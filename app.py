@@ -69,6 +69,8 @@ st.markdown("""
 
 if 'scores' not in st.session_state:
     st.session_state.scores = {i: None for i in range(1, 20)}
+if 'reset_counter' not in st.session_state:
+    st.session_state.reset_counter = 0
 
 with st.sidebar:
     st.markdown("<h2 style='color: #352b48; text-align: center;'>Ввод баллов</h2>", unsafe_allow_html=True)
@@ -85,7 +87,7 @@ with st.sidebar:
             f"Задание {i} (макс. {max_score}):",
             options,
             index=index,
-            key=f"select_{i}"
+            key=f"select_{i}_{st.session_state.reset_counter}"
         )
 
         if selected == "Не решено":
@@ -98,8 +100,7 @@ with st.sidebar:
     if st.button("Сбросить всё", use_container_width=True):
         for i in range(1, 20):
             st.session_state.scores[i] = None
-            if f"select_{i}" in st.session_state:
-                del st.session_state[f"select_{i}"]
+        st.session_state.reset_counter += 1
         st.rerun()
 
 st.markdown(
